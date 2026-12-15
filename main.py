@@ -346,8 +346,10 @@ def process_group(group, outs, cores, y=None, x=None, r=1, rem=0, pm_stage=0, pm
                       r=r, rem=rem, pm_stage=pm_stage, pm_as=[u[3] for u in unsolved])
 
 def main():
-    name = os.listdir('/input')[0]
-    with open('/input/' + name, 'rb') as f:
+    indir = os.environ.get('MAKEFUN_INPUT_DIR', '/input')
+    outdir = os.environ.get('MAKEFUN_OUTPUT_DIR', '/output')
+    name = os.listdir(indir)[0]
+    with open(indir + '/' + name, 'rb') as f:
         nums = list(map(int, f.read().split()))
     xs = nums[1:1 + nums[0]]
     # Deduplicate: duplicates are allowed and factor only once.
@@ -383,7 +385,7 @@ def main():
             process_group([cores.pop() for _ in range(min(4, len(cores)))], outs, cores)
     lines = [' '.join(map(str, sorted(o))) for o in outs]
     out = '\n'.join(lines[i] for i in order) + '\n'
-    with open('/output/' + name[:-3] + '.out', 'w') as f:
+    with open(outdir + '/' + name[:-3] + '.out', 'w') as f:
         f.write(out)
 
 main()
